@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Pakar Kerusakan Komputer</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f5f5f5;
+        color: #222;
+        min-height: 100vh;
+      }
+
+      header {
+        background: #fff;
+        border-bottom: 1px solid #e5e5e5;
+        padding: 1.2rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      header h1 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #111;
+      }
+
+      header p {
+        font-size: 0.8rem;
+        color: #888;
+        margin-top: 2px;
+      }
+
+      .container {
+        max-width: 860px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+      }
+
+      /* Card */
+      .card {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        margin-bottom: 1.2rem;
+        overflow: hidden;
+      }
+
+      .card-title {
+        padding: 1rem 1.2rem;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #444;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .badge {
+        margin-left: auto;
+        background: #f0f0f0;
+        color: #666;
+        font-size: 0.72rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 100px;
+        font-weight: 500;
+      }
+
+      /* Search */
+      .search-wrap {
+        padding: 1rem 1.2rem 0.6rem;
+      }
+
+      .search-wrap input {
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.85rem;
+        outline: none;
+        color: #333;
+        background: #fafafa;
+        transition: border-color 0.2s;
+      }
+
+      .search-wrap input:focus {
+        border-color: #2563eb;
+        background: #fff;
+      }
+
+      /* Symptom list */
+      .symptom-list {
+        padding: 0.4rem 0.8rem 0.8rem;
+        max-height: 420px;
+        overflow-y: auto;
+      }
+
+      .symptom-list::-webkit-scrollbar {
+        width: 4px;
+      }
+      .symptom-list::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 4px;
+      }
+
+      .symptom-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.65rem 0.5rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.15s;
+        border-bottom: 1px solid #f5f5f5;
+      }
+
+      .symptom-item:last-child {
+        border-bottom: none;
+      }
+      .symptom-item:hover {
+        background: #f8f8f8;
+      }
+      .symptom-item.selected {
+        background: #eff6ff;
+      }
+
+      .symptom-item input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;
+        accent-color: #2563eb;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .sym-code {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #2563eb;
+        background: #eff6ff;
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .sym-text {
+        font-size: 0.83rem;
+        color: #333;
+        line-height: 1.5;
+      }
+
+      /* Selected preview */
+      .selected-preview {
+        padding: 0.8rem 1.2rem;
+        min-height: 52px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        align-items: center;
+      }
+
+      .empty-msg {
+        color: #bbb;
+        font-size: 0.82rem;
+        font-style: italic;
+      }
+
+      .tag {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+        border-radius: 100px;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .tag-x {
+        cursor: pointer;
+        color: #93c5fd;
+        font-size: 0.8rem;
+        line-height: 1;
+      }
+      .tag-x:hover {
+        color: #ef4444;
+      }
+
+      /* Button */
+      .btn {
+        display: block;
+        width: calc(100% - 2.4rem);
+        margin: 0 1.2rem 1.2rem;
+        padding: 0.85rem;
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+      }
+
+      .btn:hover {
+        background: #1d4ed8;
+      }
+      .btn:active {
+        transform: scale(0.99);
+      }
+      .btn:disabled {
+        background: #e5e5e5;
+        color: #aaa;
+        cursor: not-allowed;
+      }
+
+      .btn-reset {
+        background: transparent;
+        color: #888;
+        border: 1px solid #e0e0e0;
+        font-size: 0.8rem;
+        padding: 0.6rem;
+        width: 100%;
+        margin: 0 0 2rem 0;
+      }
+      .btn-reset:hover {
+        background: #f5f5f5;
+        color: #555;
+      }
+
+      /* Results */
+      #results {
+        display: none;
+      }
+
+      .result-item {
+        padding: 1rem 1.2rem;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        animation: fade-in 0.3s ease both;
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .result-item:last-child {
+        border-bottom: none;
+      }
+
+      .result-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+      }
+
+      .result-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .result-code {
+        font-size: 0.7rem;
+        color: #999;
+        margin-bottom: 0.2rem;
+      }
+
+      .result-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #111;
+        margin-bottom: 0.45rem;
+      }
+
+      .result-item.full .result-name {
+        color: #16a34a;
+      }
+
+      /* Progress bar */
+      .bar-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .bar {
+        flex: 1;
+        height: 6px;
+        background: #f0f0f0;
+        border-radius: 100px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: 100px;
+        width: 0%;
+        transition: width 0.6s ease;
+      }
+
+      .result-item.full .bar-fill {
+        background: #16a34a;
+      }
+      .result-item.partial .bar-fill {
+        background: #f59e0b;
+      }
+
+      .pct {
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        min-width: 36px;
+        text-align: right;
+      }
+
+      .result-item.full .pct {
+        color: #16a34a;
+      }
+      .result-item.partial .pct {
+        color: #f59e0b;
+      }
+
+      .sym-list-small {
+        margin-top: 0.35rem;
+        font-size: 0.72rem;
+        color: #888;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sym-list-small .hit {
+        color: #2563eb;
+        font-weight: 500;
+      }
+      .sym-list-small .miss {
+        text-decoration: line-through;
+        color: #ccc;
+      }
+
+      .section-label {
+        padding: 0.55rem 1.2rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #aaa;
+        background: #fafafa;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .no-result {
+        padding: 2.5rem 1rem;
+        text-align: center;
+        color: #aaa;
+        font-size: 0.88rem;
+        line-height: 1.8;
+      }
+
+      .no-result .big {
+        font-size: 2.5rem;
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+
+      footer {
+        text-align: center;
+        padding: 2rem;
+        font-size: 0.75rem;
+        color: #bbb;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span style="font-size: 1.5rem">🖥️</span>
+      <div>
+        <h1>Sistem Pakar Deteksi Kerusakan Komputer by YECOEF</h1>
+        <p>Forward Chaining · 17 Rules · 25 Gejala · 17 Jenis Kerusakan</p>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Pilih Gejala -->
+      <div class="card">
+        <div class="card-title">
+          📋 Pilih Gejala yang Dialami
+          <span class="badge" id="sym-count">0 terpilih</span>
+        </div>
+        <div class="search-wrap">
+          <input type="text" id="search" placeholder="🔍  Cari gejala..." />
+        </div>
+        <div class="symptom-list" id="sym-list"></div>
+      </div>
+
+      <!-- Gejala terpilih + tombol -->
+      <div class="card">
+        <div class="card-title">✅ Gejala Terpilih</div>
+        <div class="selected-preview" id="tags">
+          <span class="empty-msg">Belum ada gejala dipilih</span>
+        </div>
+        <button class="btn" id="btn-diagnose" disabled>
+          🔍 Diagnosa Sekarang
+        </button>
+      </div>
+
+      <!-- Hasil -->
+      <div class="card" id="results">
+        <div class="card-title">📊 Hasil Diagnosa</div>
+        <div id="results-body"></div>
+      </div>
+
+      <button class="btn btn-reset" id="btn-reset">↺ Reset Semua</button>
+    </div>
+
+    <footer>
+      Sistem Pakar Deteksi Kerusakan Komputer — Studi Kasus Kecerdasan Buatan
+      Bab 5
+    </footer>
+
+    <script>
+      const SYMPTOMS = [
+        { code: "B1", text: "Tidak ada gambar tertampil di monitor" },
+        {
+          code: "B2",
+          text: "Terdapat garis horisontal / vertikal ditengah monitor",
+        },
+        { code: "B3", text: "Tidak ada tampilan awal BIOS" },
+        {
+          code: "B4",
+          text: "Muncul pesan error pada BIOS (isi pesan selalu berbeda tergantung kondisi tertentu)",
+        },
+        { code: "B5", text: "Alarm BIOS berbunyi" },
+        { code: "B6", text: "Terdengar suara aneh pada HDD" },
+        {
+          code: "B7",
+          text: "Sering terjadi hang/crash saat menjalankan aplikasi",
+        },
+        { code: "B8", text: "Selalu Scandisk ketika booting" },
+        {
+          code: "B9",
+          text: "Muncul pesan error saat menjalankan game atau aplikasi grafis",
+        },
+        {
+          code: "B10",
+          text: "Device driver tidak terdeteksi dalam device manager, meski driver telah di-install",
+        },
+        { code: "B11", text: "Tiba-tiba OS melakukan restart otomatis" },
+        {
+          code: "B12",
+          text: "Keluarnya blue screen pada OS Windows (isi pesan selalu berbeda tergantung kondisi tertentu)",
+        },
+        {
+          code: "B13",
+          text: "Suara tetap tidak keluar meskipun driver dan setting device telah dilakukan sesuai petunjuk",
+        },
+        {
+          code: "B14",
+          text: "Muncul pesan error saat menjalankan aplikasi audio",
+        },
+        {
+          code: "B15",
+          text: "Muncul pesan error saat pertama OS di-load dari HDD",
+        },
+        {
+          code: "B16",
+          text: "Tidak ada tanda-tanda dari sebagian/seluruh perangkat bekerja (semua kipas pendingin tidak berputar)",
+        },
+        { code: "B17", text: "Sering tiba-tiba mati tanpa sebab" },
+        {
+          code: "B18",
+          text: "Muncul pesan pada Windows bahwa Windows kekurangan virtual memori",
+        },
+        {
+          code: "B19",
+          text: "Aplikasi berjalan dengan lambat, respon yang lambat terhadap inputan",
+        },
+        {
+          code: "B20",
+          text: "Kinerja grafis terasa sangat berat (biasanya dalam game dan manipulasi gambar)",
+        },
+        { code: "B21", text: "Device tidak terdeteksi dalam BIOS" },
+        { code: "B22", text: "Informasi deteksi yang salah dalam BIOS" },
+        { code: "B23", text: "Hanya sebagian perangkat yang bekerja" },
+        { code: "B24", text: "Sebagian/seluruh karakter inputan mati" },
+        { code: "B25", text: "Pointer mouse tidak merespon gerakan mouse" },
+      ];
+
+      const DAMAGE = {
+        A1: "Monitor Rusak",
+        A2: "Memori Rusak",
+        A3: "HDD Rusak",
+        A4: "VGA Rusak",
+        A5: "Sound Card Rusak",
+        A6: "OS Bermasalah",
+        A7: "Aplikasi Rusak",
+        A8: "PSU Rusak",
+        A9: "Prosesor Rusak",
+        A10: "Memory Kurang (Perlu Upgrade Memory)",
+        A11: "Memory VGA Kurang (Perlu Upgrade VGA)",
+        A12: "Clock Prosesor Kurang Tinggi (Perlu Upgrade Prosesor)",
+        A13: "Kabel IDE Rusak",
+        A14: "Kurang Daya pada PSU (Perlu Upgrade PSU)",
+        A15: "Perangkat USB Rusak",
+        A16: "Keyboard Rusak",
+        A17: "Mouse Rusak",
+      };
+
+      const ICONS = {
+        A1: "🖥️",
+        A2: "💾",
+        A3: "💿",
+        A4: "🎮",
+        A5: "🔊",
+        A6: "⚙️",
+        A7: "📦",
+        A8: "⚡",
+        A9: "🔲",
+        A10: "📈",
+        A11: "🎴",
+        A12: "⏱️",
+        A13: "🔌",
+        A14: "🔋",
+        A15: "🖱️",
+        A16: "⌨️",
+        A17: "🖱️",
+      };
+
+      const RULES = [
+        { rule: 1, if: ["B1", "B2"], then: "A1" },
+        { rule: 2, if: ["B3", "B4", "B5", "B11", "B12"], then: "A2" },
+        { rule: 3, if: ["B6", "B7", "B8", "B10", "B21", "B22"], then: "A3" },
+        {
+          rule: 4,
+          if: ["B1", "B3", "B5", "B9", "B10", "B12", "B13"],
+          then: "A4",
+        },
+        { rule: 5, if: ["B10", "B13", "B14"], then: "A5" },
+        { rule: 6, if: ["B11", "B15"], then: "A6" },
+        { rule: 7, if: ["B7", "B12"], then: "A7" },
+        { rule: 8, if: ["B16", "B17"], then: "A8" },
+        { rule: 9, if: ["B1", "B3", "B4", "B5"], then: "A9" },
+        { rule: 10, if: ["B18", "B19"], then: "A10" },
+        { rule: 11, if: ["B9", "B20"], then: "A11" },
+        { rule: 12, if: ["B19"], then: "A12" },
+        { rule: 13, if: ["B21"], then: "A13" },
+        { rule: 14, if: ["B5", "B23"], then: "A14" },
+        { rule: 15, if: ["B10"], then: "A15" },
+        { rule: 16, if: ["B10", "B24"], then: "A16" },
+        { rule: 17, if: ["B10", "B25"], then: "A17" },
+      ];
+
+      let selected = new Set();
+
+      function renderList() {
+        const q = document.getElementById("search").value.toLowerCase();
+        const filtered = SYMPTOMS.filter(
+          (s) =>
+            s.text.toLowerCase().includes(q) ||
+            s.code.toLowerCase().includes(q),
+        );
+        document.getElementById("sym-list").innerHTML = filtered
+          .map(
+            (s) => `
+    <div class="symptom-item ${selected.has(s.code) ? "selected" : ""}" onclick="toggle('${s.code}')">
+      <input type="checkbox" ${selected.has(s.code) ? "checked" : ""} onclick="event.stopPropagation();toggle('${s.code}')">
+      <span class="sym-code">${s.code}</span>
+      <span class="sym-text">${s.text}</span>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      function toggle(code) {
+        selected.has(code) ? selected.delete(code) : selected.add(code);
+        renderList();
+        renderTags();
+      }
+
+      function renderTags() {
+        const wrap = document.getElementById("tags");
+        document.getElementById("sym-count").textContent =
+          `${selected.size} terpilih`;
+        document.getElementById("btn-diagnose").disabled = selected.size === 0;
+
+        if (selected.size === 0) {
+          wrap.innerHTML =
+            '<span class="empty-msg">Belum ada gejala dipilih</span>';
+          return;
+        }
+        wrap.innerHTML = [...selected]
+          .map(
+            (c) =>
+              `<span class="tag">${c} <span class="tag-x" onclick="toggle('${c}')">✕</span></span>`,
+          )
+          .join("");
+      }
+
+      function diagnose() {
+        const facts = [...selected];
+        const results = RULES.map((r) => {
+          const conds = [...new Set(r.if)];
+          const matched = conds.filter((c) => facts.includes(c));
+          const missing = conds.filter((c) => !facts.includes(c));
+          const pct = Math.round((matched.length / conds.length) * 100);
+          return {
+            ...r,
+            conds,
+            matched,
+            missing,
+            pct,
+            full: missing.length === 0,
+          };
+        })
+          .filter((r) => r.pct > 0)
+          .sort((a, b) => b.full - a.full || b.pct - a.pct);
+
+        const body = document.getElementById("results-body");
+        const panel = document.getElementById("results");
+
+        if (!results.length) {
+          body.innerHTML = `<div class="no-result"><span class="big">🤔</span>Tidak ada kerusakan yang cocok.<br>Coba tambah gejala lainnya.</div>`;
+          panel.style.display = "block";
+          panel.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+
+        const full = results.filter((r) => r.full);
+        const partial = results.filter((r) => !r.full).slice(0, 5);
+        let html = "";
+
+        if (full.length) {
+          html += `<div class="section-label">✅ Terdeteksi — ${full.length} kerusakan</div>`;
+          full.forEach((r, i) => (html += makeCard(r, "full", i)));
+        }
+        if (partial.length) {
+          html += `<div class="section-label">⚠️ Kemungkinan</div>`;
+          partial.forEach(
+            (r, i) => (html += makeCard(r, "partial", i + full.length)),
+          );
+        }
+
+        body.innerHTML = html;
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        setTimeout(() => {
+          document.querySelectorAll(".bar-fill").forEach((el) => {
+            el.style.width = el.dataset.w;
+          });
+        }, 80);
+      }
+
+      function makeCard(r, type, i) {
+        const syms = r.conds
+          .map(
+            (c) =>
+              `<span class="${r.matched.includes(c) ? "hit" : "miss"}">${c}</span>`,
+          )
+          .join(" · ");
+        return `
+    <div class="result-item ${type}" style="animation-delay:${i * 0.07}s">
+      <div class="result-icon">${ICONS[r.then] || "🔧"}</div>
+      <div class="result-info">
+        <div class="result-code">Rule ${r.rule} · ${r.then}</div>
+        <div class="result-name">${DAMAGE[r.then]}</div>
+        <div class="bar-wrap">
+          <div class="bar"><div class="bar-fill" data-w="${r.pct}%" style="width:0%"></div></div>
+          <span class="pct">${r.pct}%</span>
+        </div>
+        <div class="sym-list-small">Gejala: ${syms}</div>
+      </div>
+    </div>`;
+      }
+
+      function reset() {
+        selected.clear();
+        document.getElementById("search").value = "";
+        renderList();
+        renderTags();
+        document.getElementById("results").style.display = "none";
+      }
+
+      document.getElementById("search").addEventListener("input", renderList);
+      document
+        .getElementById("btn-diagnose")
+        .addEventListener("click", diagnose);
+      document.getElementById("btn-reset").addEventListener("click", reset);
+
+      renderList();
+      renderTags();
+    </script>
+  </body>
+</html>
